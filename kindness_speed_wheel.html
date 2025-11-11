@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>World Kindness Day Speed Wheel</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f9f9f9;
+        }
+        h1 {
+            color: #4CAF50;
+        }
+        #wheel {
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            border: 10px solid #4CAF50;
+            margin: 20px auto;
+            position: relative;
+            overflow: hidden;
+        }
+        #wheel canvas {
+            width: 100%;
+            height: 100%;
+        }
+        #spinButton {
+            padding: 15px 30px;
+            font-size: 18px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 20px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <h1>World Kindness Day Speed Wheel</h1>
+    <div id="wheel">
+        <canvas id="canvas" width="400" height="400"></canvas>
+    </div>
+    <button id="spinButton">Spin the Wheel</button>
+    <div id="result"></div>
+
+    <script>
+        const suggestions = ['Send a thank-you message to a colleague.', 'Give someone a genuine compliment.', 'Share a positive story in the team chat.', 'Offer help with a task.', 'Write an appreciation note for someone.', 'Smile at 3 people today.', 'Share a motivational quote with the team.', 'Acknowledge someone’s hard work publicly.', 'Invite someone for a quick coffee or chat.', 'Share a useful tip or resource.', 'Tell someone why you value them.', 'Help tidy up a shared space.', 'Share a fun meme or joke to brighten the day.', 'Give a shout-out during a meeting.', 'Offer to mentor or guide someone.', 'Share a positive memory about a colleague.', 'Send a virtual high-five in Teams.', 'Ask someone how they’re doing and listen.', 'Share a playlist of uplifting songs.', 'Offer to review someone’s work.', 'Share a photo that makes you happy.', 'Compliment someone’s idea or contribution.', 'Send a “You’re appreciated” GIF.', 'Share a tip for stress relief.', 'Offer to swap tasks to help someone out.', 'Share a fun fact or trivia.', 'Give someone a handwritten note (or digital card).', 'Share a story of kindness you’ve experienced.', 'Offer to make someone’s day easier.', 'Simply say: “Thank you for being awesome!”'];
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const numSegments = suggestions.length;
+        const anglePerSegment = 2 * Math.PI / numSegments;
+        let currentAngle = 0;
+
+        function drawWheel() {
+            for (let i = 0; i < numSegments; i++) {
+                const startAngle = currentAngle + i * anglePerSegment;
+                const endAngle = startAngle + anglePerSegment;
+                ctx.beginPath();
+                ctx.moveTo(200, 200);
+                ctx.arc(200, 200, 200, startAngle, endAngle);
+                ctx.fillStyle = i % 2 === 0 ? '#FFEB3B' : '#FFC107';
+                ctx.fill();
+                ctx.save();
+                ctx.translate(200, 200);
+                ctx.rotate(startAngle + anglePerSegment / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#333';
+                ctx.font = '14px Arial';
+                ctx.fillText(suggestions[i].substring(0, 20) + '...', 180, 0);
+                ctx.restore();
+            }
+        }
+
+        drawWheel();
+
+        document.getElementById('spinButton').addEventListener('click', () => {
+            const spins = Math.floor(Math.random() * 10) + 5;
+            const spinAngle = spins * 2 * Math.PI + Math.random() * 2 * Math.PI;
+            const duration = 3000;
+            const start = performance.now();
+
+            function animate(time) {
+                const elapsed = time - start;
+                if (elapsed < duration) {
+                    const progress = elapsed / duration;
+                    currentAngle = spinAngle * easeOut(progress);
+                    ctx.clearRect(0, 0, 400, 400);
+                    drawWheel();
+                    requestAnimationFrame(animate);
+                } else {
+                    currentAngle = spinAngle;
+                    ctx.clearRect(0, 0, 400, 400);
+                    drawWheel();
+                    const selectedIndex = Math.floor(((2 * Math.PI) - (currentAngle % (2 * Math.PI))) / anglePerSegment) % numSegments;
+                    document.getElementById('result').innerText = 'Your kindness action: ' + suggestions[selectedIndex];
+                }
+            }
+
+            function easeOut(t) {
+                return 1 - Math.pow(1 - t, 3);
+            }
+
+            requestAnimationFrame(animate);
+        });
+    </script>
+</body>
+</html>
